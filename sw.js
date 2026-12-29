@@ -1,5 +1,5 @@
 // Keeps the app opening with no internet. It asks the network first, so a new version arrives by itself.
-const CACHE = "praygang-2", FILES = ["./", "index.html", "style.css", "app.js", "times.js", "score.js", "art.js", "sync.js", "demo.js", "config.js", "baloo2.woff2", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-180.png"];
+const CACHE = "praygang-3", FILES = ["./", "index.html", "style.css", "app.js", "times.js", "score.js", "art.js", "sync.js", "demo.js", "config.js", "baloo2.woff2", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-180.png"];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("praygang-") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {
