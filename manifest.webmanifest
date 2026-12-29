@@ -1,0 +1,14 @@
+{
+  "name": "PrayGang", "short_name": "PrayGang", "description": "Pray together, grow together.",
+  "id": "./", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait",
+  "background_color": "#241F54", "theme_color": "#241F54",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "I prayed", "url": "./?do=prayed", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Send a salam", "url": "./?do=salam", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
+}

@@ -1,0 +1,59 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function me() { return request.auth.uid; }
+    function user(id) { return /databases/$(db)/documents/users/$(id); }
+    function gang(g) { return /databases/$(db)/documents/gangs/$(g); }
+    function member(g, id) { return /databases/$(db)/documents/gangs/$(g)/members/$(id); }
+    function today() { return int(request.time.toMillis() / 86400000); }
+    function mark(log, d) { return log.get(string(d), 0) is int && log.get(string(d), 0) >= 0 && log.get(string(d), 0) <= 63; }
+    // Only today can be ticked. A day on each side covers other time zones and Isha after midnight.
+    function logOk(old, log) {
+      return log is map
+        && log.diff(old).affectedKeys().hasOnly([string(today() - 1), string(today()), string(today() + 1)])
+        && mark(log, today() - 1) && mark(log, today()) && mark(log, today() + 1);
+    }
+
+    // Each person's own record: private. The username can never change.
+    match /users/{id} {
+      allow get: if request.auth != null && me() == id;
+      allow create: if request.auth != null && me() == id
+        && request.resource.data.keys().hasOnly(['username', 'gang', 'log'])
+        && request.resource.data.username.matches('^[a-z0-9_]{3,16}$')
+        && request.auth.token.email == request.resource.data.username + '@praygang.example'
+        && request.resource.data.gang == null
+        && request.resource.data.log == {};
+      allow update: if request.auth != null && me() == id
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['gang', 'log'])
+        && logOk(resource.data.log, request.resource.data.log);
+      allow delete: if request.auth != null && me() == id;
+    }
+
+    // A gang can be opened only by its code, never listed.
+    match /gangs/{g} {
+      allow get: if request.auth != null;
+      allow create: if request.auth != null
+        && g.matches('^[A-Z2-9]{8}$')
+        && request.resource.data.keys().hasOnly(['name', 'owner'])
+        && request.resource.data.owner == me()
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 24;
+
+      match /members/{id} {
+        allow read: if request.auth != null && exists(member(g, me()));
+        allow create: if request.auth != null && me() == id
+          && existsAfter(gang(g))
+          && request.resource.data.keys().hasOnly(['name', 'log', 'joined'])
+          && request.resource.data.name == getAfter(user(id)).data.username
+          && request.resource.data.log == getAfter(user(id)).data.log
+          && getAfter(user(id)).data.gang == g
+          && request.resource.data.joined is int
+          && request.resource.data.joined >= today() - 1 && request.resource.data.joined <= today() + 1;
+        allow update: if request.auth != null && me() == id
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['log', 'going', 'salam', 'place', 'push'])
+          && logOk(resource.data.log, request.resource.data.log);
+        allow delete: if request.auth != null && (me() == id || get(gang(g)).data.owner == me());
+      }
+    }
+  }
+}
