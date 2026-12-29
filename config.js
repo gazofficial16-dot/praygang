@@ -11,7 +11,7 @@ const firebaseConfig = {
 };
 
 // The web address of your salam sender (README.md, step 7). Leave it empty to go without notifications.
-const salamSender = "";
+const salamSender = "https://script.google.com/macros/s/AKfycbx1KhRlLN23FnRw1b1bNvPXsZBuMs21pSXGY8ZyulDBKJFNDZuMLk0LgoUf8LGT1FRu/exec";
 
 window.PRAYGANG_CONFIG = firebaseConfig; // keep these two lines
 window.PRAYGANG_SENDER = salamSender;
