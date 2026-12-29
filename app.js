@@ -88,7 +88,8 @@ const paint = () => {
   let html;
   if (state.status === "loading") return;
   if (form === "code" || state.status === "out") html = welcome();
-  else if (state.status === "noname") html = `<div class="page top"><h1>Almost there</h1><p>Your account didn't finish setting up. Sign out and pick a username again.</p><button class="big" data-act="signout">Sign out</button></div>`;
+  else if (state.status === "stuck") html = `<div class="page top"><h1>Not connected yet</h1><p>${esc(state.why)}</p><button class="big" data-act="reload">Try again</button><button class="link" data-act="signout">Sign out</button></div>`;
+  else if (state.status === "noname") html = `<div class="page top"><h1>Almost there</h1><p>Your account was made, but its set-up was cut off. Finish it to get your recovery code.</p><p class="error" role="alert">${esc(wrong)}</p><button class="big" data-act="finish" ${busy ? "disabled" : ""}>${busy ? "One moment…" : "Finish setting up"}</button><button class="link" data-act="signout">Sign out</button></div>`;
   else if (state.status === "nogang") html = pickGang();
   else html = { today, tree: treePage, gang: gangPage, more: morePage }[tab]() + `<nav aria-label="Main">${[["today", "Today"], ["tree", "Tree"], ["gang", "Gang"], ["more", "More"]].map(([k, n]) => `<button data-act="tab" data-to="${k}" ${k === tab ? 'aria-current="page"' : ""}>${icon(k)}${n}</button>`).join("")}</nav>` + (over ? overlay() : "");
   if (html === shown) return;
@@ -143,6 +144,7 @@ const acts = {
   alerts: async () => { if (!("Notification" in window)) return toast(iphone ? "Add PrayGang to your Home Screen first." : "This browser has no alerts."); toast(await Notification.requestPermission() === "granted" ? "You'll be alerted while PrayGang is open." : "Alerts are blocked in your phone's settings."); },
   install: async () => { install?.prompt(); install = null; },
   remove: d => confirm(`Remove ${d.name} from the gang?`) && run(() => store.remove(d.id)), leave: () => confirm("Leave this gang? Your tree and streaks stay with you.") && run(() => store.leave(), () => { tab = "today"; }),
+  reload: () => location.reload(), finish: () => run(async () => { const r = await store.finish(); memo.set("name", r.username); memo.set("code", r.code); form = "code"; }),
   signout: () => confirm("Sign out? You need your recovery code to get back in.") && run(() => store.signOut(), () => { memo.set("code", null); form = "start"; }),
   erase: () => { if (!confirm("Delete your account, tree and streaks for good? This can't be undone.")) return; const code = memo.get("code") ?? prompt("Type your recovery code to confirm"); if (code) run(() => store.erase(code), () => { memo.set("code", null); form = "start"; tab = "today"; }); },
 };
